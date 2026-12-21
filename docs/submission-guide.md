@@ -12,7 +12,7 @@ This document mirrors the delivery requirements from the project checklist. **Su
 
 ## What to Paste on the Submission Card
 
-- **Main Link Box (Live Vercel URL):** `https://<your-verified-deployment>.vercel.app`
+- **Main Link Box (Live Vercel URL):** `https://ai-career-copilot-2-gold.vercel.app/`
 - **Notes Box:**
   - **GitHub Repo URL:** `https://github.com/Balasridhar143/AI-CAREER-COPILOT-2`
   - **Prompt Style:** `ROLE + TASK + FORMAT + RULES` (Evidence-First Structured Evaluation; customizable presets for General, Tech Specialist, Fresh Graduate, and Career Changer)

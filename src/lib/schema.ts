@@ -222,7 +222,7 @@ export const GEMINI_RESPONSE_SCHEMA = {
     },
     keyword_analysis: {
       type: 'ARRAY',
-      description: 'Important skills, tools, credentials, and domain terms extracted directly from the job description.',
+      description: 'Important skills, tools, credentials, and domain terms taken EXCLUSIVELY from the SUPPLIED JOB DESCRIPTION. Never include resume-only terms that do not appear in the job description.',
       items: {
         type: 'OBJECT',
         required: ['term', 'status', 'importance', 'evidence_or_note'],
@@ -249,7 +249,7 @@ export const GEMINI_RESPONSE_SCHEMA = {
     },
     prioritized_improvements: {
       type: 'ARRAY',
-      description: 'Ordered from highest likely impact to lowest. Suggest rewrites ONLY grounded in actual resume facts; never fabricate metrics.',
+      description: 'Return 3 to 6 distinct improvements (or 2 to 4 if major role mismatch) ordered from highest likely impact to lowest. Suggest rewrites ONLY grounded in actual resume facts; never fabricate metrics.',
       items: {
         type: 'OBJECT',
         required: [

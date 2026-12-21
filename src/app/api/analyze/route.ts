@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { NextResponse } from 'next/server';
 import { getConfiguredModels, isAllowedModel } from '@/lib/models';
 import {
@@ -18,7 +18,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const REQUEST_TIMEOUT_MS = 50000;
+const REQUEST_TIMEOUT_MS = 40000;
 
 interface ClassifiedError {
   status: number;
@@ -138,6 +138,11 @@ async function callGeminiOnce(params: {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
+  // Use LOW thinking level on 3.8-flash so structured JSON analysis finishes well within Vercel's 60s limit.
+  const thinkingConfig = /gemini-3\.8|gemini-4/i.test(params.model)
+    ? { thinkingLevel: ThinkingLevel.LOW }
+    : undefined;
+
   try {
     const response = await params.ai.models.generateContent({
       model: params.model,
@@ -148,6 +153,7 @@ async function callGeminiOnce(params: {
         maxOutputTokens: 8192,
         responseMimeType: 'application/json',
         responseSchema: GEMINI_RESPONSE_SCHEMA,
+        ...(thinkingConfig ? { thinkingConfig } : {}),
         abortSignal: controller.signal,
       },
     });

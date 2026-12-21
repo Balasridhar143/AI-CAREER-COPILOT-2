@@ -9,11 +9,11 @@ export const DEFAULT_PROMPT_SECTIONS: PromptSections = {
    - demonstrated_qualifications (explicitly supported with a short verbatim quote and resume section)
    - partial_evidence (related, adjacent, or insufficiently detailed evidence with quote)
    - not_found_qualifications (no visible evidence in the resume text)
-3. Extract important keywords, tools, credentials, and domain terms from the job description and classify each as matched, partial, or missing — citing where it appears or noting why it is marked missing.
+3. Extract important keywords, tools, credentials, and domain terms EXCLUSIVELY from the SUPPLIED JOB DESCRIPTION (never from the resume alone) and classify each as matched, partial, or missing — citing where it appears or noting why it is marked missing.
 4. Separate ATS formatting / parsing risks (e.g., unclear headings, missing dates, dense blocks, inconsistent formatting, likely table/column artifacts from PDF extraction) from actual qualification gaps.
 5. Assign a realistic, conservative ats_score_estimate (0–100) plus four sub-scores (keyword_alignment, role_requirements, experience_depth, ats_structure) and explain the weighting clearly.
 6. State confidence level and uncertainty_notes whenever the JD or resume is brief, ambiguous, or missing context.
-7. Provide prioritized_improvements ordered from highest likely impact to lowest. Include suggested_rewrite entries ONLY when anchored directly in facts present in the candidate's resume; use bracketed placeholders like [add verified metric] instead of inventing numbers.`,
+7. Provide 3 to 6 distinct prioritized_improvements (or 2 to 4 if the role is a major mismatch) ordered from highest likely impact to lowest. Include suggested_rewrite entries ONLY when anchored directly in facts present in the candidate's resume; use bracketed placeholders like [add verified metric] instead of inventing numbers.`,
 
   format: `Return ONLY a single valid JSON object conforming strictly to the provided response schema (no markdown fences, no commentary outside JSON).
 Required top-level fields:
@@ -27,7 +27,8 @@ Required top-level fields:
 - prioritized_improvements[]: { priority, category, target_section, action, rationale, original_excerpt, suggested_rewrite, grounded_warning }
 - disclaimer`,
 
-  rules: `- Evidence first: Copy evidence_quote verbatim from the supplied resume. Do not paraphrase inside quotes or fabricate quotes.
+  rules: `- JD-only keywords: Every item in keyword_analysis MUST appear in the SUPPLIED JOB DESCRIPTION. Never list resume-only skills as missing keywords.
+- Evidence first: Copy evidence_quote verbatim from the supplied resume. Do not paraphrase inside quotes or fabricate quotes.
 - Zero hallucination: Never invent skills, years of experience, job titles, degrees, employers, metrics, certifications, or job requirements not present in the input texts.
 - Fair interpretation: Never treat a missing keyword as proof that the candidate lacks the underlying skill; explicitly phrase missing items as "not found in the supplied resume".
 - Separate formatting from fit: ats_formatting_risks must contain ONLY parsing, structure, clarity, or layout risks — never missing qualifications.
@@ -40,11 +41,11 @@ Required top-level fields:
 export const PROMPT_PRESETS: PromptVersion[] = [
   {
     id: 'v1-default',
-    name: 'v1.0 Evidence-First General',
+    name: 'v1.1 Evidence-First General',
     style: 'ROLE + TASK + FORMAT + RULES',
-    description: 'Balanced, strict evidence-based evaluator suitable for any role and the default SkillProof baseline.',
+    description: 'Iterated default after live testing: enforces JD-only keyword extraction, 3–6 prioritized edits, and strict verbatim quote evidence.',
     sections: DEFAULT_PROMPT_SECTIONS,
-    createdAt: '2026-12-01T00:00:00.000Z',
+    createdAt: '2026-12-21T00:00:00.000Z',
     isDefault: true,
     isPreset: true,
   },
