@@ -20,8 +20,10 @@ export function getConfiguredModels(): {
   // Live-tested on Vercel: gemini-3.5-flash-lite returns validated structured dossiers in ~4s
   // reliably on free-tier keys, whereas gemini-3.8-flash can exceed 40s under heavy free-tier load.
   const defaultModel = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
-  const fallbackModel = (process.env.GEMINI_FAST_MODEL || 'gemini-3.5-flash-lite').trim();
+  // Ensure fallback is a distinct model from default when possible so 503 spikes can fail over cleanly.
+  const configuredFallback = (process.env.GEMINI_FAST_MODEL || 'gemini-3.5-flash-lite').trim();
   const deepModel = (process.env.GEMINI_DEEP_MODEL || 'gemini-3.8-flash').trim();
+  const fallbackModel = configuredFallback === defaultModel ? deepModel : configuredFallback;
   const frontierModel = (process.env.GEMINI_FRONTIER_MODEL || 'gemini-4-argon').trim();
 
   const models: ModelOption[] = [

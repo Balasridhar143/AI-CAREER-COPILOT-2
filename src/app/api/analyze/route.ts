@@ -101,6 +101,21 @@ function classifyGeminiError(err: unknown): ClassifiedError {
     };
   }
 
+  if (
+    lower.includes('503') ||
+    lower.includes('unavailable') ||
+    lower.includes('high demand') ||
+    lower.includes('overloaded')
+  ) {
+    return {
+      status: 503,
+      code: 'MODEL_BUSY',
+      message: 'The selected Gemini model is temporarily busy due to high demand on Google servers.',
+      hint: 'Click Retry in a few seconds or switch to another model in the selector.',
+      retryable: true,
+    };
+  }
+
   if (lower.includes('network') || lower.includes('fetch failed') || lower.includes('enotfound')) {
     return {
       status: 502,
@@ -123,6 +138,7 @@ function classifyGeminiError(err: unknown): ClassifiedError {
 function shouldAttemptFallback(classified: ClassifiedError): boolean {
   return (
     classified.code === 'MODEL_UNAVAILABLE' ||
+    classified.code === 'MODEL_BUSY' ||
     classified.code === 'PERMISSION_DENIED' ||
     classified.code === 'UPSTREAM_ERROR' ||
     classified.code === 'TIMEOUT'
@@ -254,16 +270,7 @@ export async function POST(request: Request) {
   let usedFallback = false;
   let rawText = '';
 
-  try {
-    rawText = await callGeminiOnce({
-      ai,
-      model: requestedModel,
-      systemInstruction,
-      userPrompt,
-    });
-  } catch (primaryErr) {
-    const classified = classifyGeminiError(primaryErr);
-
+  async function tryFallbackOrError(classified: ClassifiedError) {
     if (
       input.allowFallback &&
       requestedModel !== fallbackModel &&
@@ -281,6 +288,7 @@ export async function POST(request: Request) {
         });
         modelUsed = fallbackModel;
         usedFallback = true;
+        return null;
       } catch (fallbackErr) {
         const fbClassified = classifyGeminiError(fallbackErr);
         return NextResponse.json(
@@ -295,18 +303,47 @@ export async function POST(request: Request) {
           { status: fbClassified.status }
         );
       }
-    } else {
-      return NextResponse.json(
-        {
-          error: {
-            code: classified.code,
-            message: classified.message,
-            hint: classified.hint,
-            retryable: classified.retryable,
-          },
+    }
+    return NextResponse.json(
+      {
+        error: {
+          code: classified.code,
+          message: classified.message,
+          hint: classified.hint,
+          retryable: classified.retryable,
         },
-        { status: classified.status }
-      );
+      },
+      { status: classified.status }
+    );
+  }
+
+  try {
+    rawText = await callGeminiOnce({
+      ai,
+      model: requestedModel,
+      systemInstruction,
+      userPrompt,
+    });
+  } catch (firstErr) {
+    const firstClassified = classifyGeminiError(firstErr);
+    if (firstClassified.code === 'MODEL_BUSY') {
+      // One short backoff retry handles temporary 1–2s Google 503 demand spikes cleanly.
+      await new Promise((r) => setTimeout(r, 1500));
+      try {
+        rawText = await callGeminiOnce({
+          ai,
+          model: requestedModel,
+          systemInstruction,
+          userPrompt,
+        });
+      } catch (primaryErr) {
+        const classified = classifyGeminiError(primaryErr);
+        const errorResponse = await tryFallbackOrError(classified);
+        if (errorResponse) return errorResponse;
+      }
+    } else {
+      const errorResponse = await tryFallbackOrError(firstClassified);
+      if (errorResponse) return errorResponse;
     }
   }
 
