@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root {
+  --bg-paper: #FAF9F6;
+  --bg-surface: #FFFFFF;
+  --bg-inset: #F2EFE9;
+  --ink-primary: #17191C;
+  --ink-secondary: #434952;
+  --ink-muted: #666D77;
+  --rule: #E4E0D8;
+  --rule-strong: #CDC7BA;
+  --accent: #0F524A;
+  --accent-hover: #0B3F39;
+  --accent-soft: #E8F2F0;
+  --good-ink: #166534;
+  --good-bg: #ECF7F0;
+  --good-border: #BFE3CB;
+  --warn-ink: #92400E;
+  --warn-bg: #FEF6E5;
+  --warn-border: #F2D79B;
+  --miss-ink: #991B1B;
+  --miss-bg: #FDF0EF;
+  --miss-border: #F3C4C1;
+  --info-ink: #1E40AF;
+  --info-bg: #EEF4FF;
+  --info-border: #C5D7FA;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, Cambria, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  min-height: 100vh;
+}
+
+/* Crisp accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Subtle editorial fade-in */
+@keyframes dossierFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-dossier {
+  animation: dossierFade 0.28s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-dossier {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean print / Save as PDF report layout */
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  html {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .print-dossier {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
