@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react';
 import {
   AlertCircle,
-  ArrowRight,
   CheckCircle2,
   FileText,
   FileUp,
@@ -48,7 +47,6 @@ interface AnalyzeViewProps {
   activePrompt: PromptVersion;
   onOpenPromptStudio: () => void;
   onOpenGuide: () => void;
-  onOpenEvaluate: () => void;
   currentResult: {
     analysis: AnalysisResult;
     meta: AnalysisMeta;
@@ -61,7 +59,7 @@ interface AnalyzeViewProps {
   }) => void;
   activeSampleLabel: string | null;
   onClearSample: () => void;
-  onLoadSample: (payload: { sampleId: string; resume: string; jobDescription: string }) => void;
+  onLoadSample: (payload: { label: string; resume: string; jobDescription: string }) => void;
 }
 
 interface UiError {
@@ -91,7 +89,6 @@ export default function AnalyzeView(props: AnalyzeViewProps) {
     activePrompt,
     onOpenPromptStudio,
     onOpenGuide,
-    onOpenEvaluate,
     currentResult,
     onAnalysisComplete,
     activeSampleLabel,
@@ -250,7 +247,7 @@ export default function AnalyzeView(props: AnalyzeViewProps) {
             onClick={() => {
               const first = SAMPLE_CASES[0];
               onLoadSample({
-                sampleId: first.id,
+                label: first.label,
                 resume: first.resume,
                 jobDescription: first.jobDescription,
               });
@@ -258,15 +255,7 @@ export default function AnalyzeView(props: AnalyzeViewProps) {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--rule-strong)] bg-[var(--bg-surface)] text-[13px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-inset)] transition-colors"
           >
             <FileText className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-            Load sample case
-          </button>
-          <button
-            type="button"
-            onClick={onOpenEvaluate}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--rule)] bg-transparent text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-inset)] transition-colors"
-          >
-            5-resume eval kit
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            Try sample resume
           </button>
         </div>
       </section>

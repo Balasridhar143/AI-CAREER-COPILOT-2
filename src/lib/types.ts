@@ -1,6 +1,6 @@
 export type OutputLanguage = 'en' | 'hi';
 
-export type NavTab = 'analyze' | 'prompts' | 'history' | 'evaluate' | 'guide';
+export type NavTab = 'analyze' | 'prompts' | 'history' | 'guide';
 
 export type FitTier = 'strong_fit' | 'good_fit' | 'partial_fit' | 'weak_fit' | 'insufficient_evidence';
 

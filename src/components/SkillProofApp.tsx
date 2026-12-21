@@ -3,36 +3,30 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
-  ClipboardCheck,
   FileSearch,
   History as HistoryIcon,
   SlidersHorizontal,
 } from 'lucide-react';
 import { PROMPT_PRESETS } from '@/lib/prompts';
 import {
-  buildDefaultEvaluations,
   getAllPromptVersions,
   loadActivePromptId,
   loadCustomPromptVersions,
-  loadEvaluations,
   loadHistory,
   saveActivePromptId,
   saveCustomPromptVersions,
-  saveEvaluations,
   saveHistory,
 } from '@/lib/storage';
 import type {
   AnalysisMeta,
   AnalysisResult,
   AppConfigResponse,
-  EvaluationEntry,
   HistoryRecord,
   NavTab,
   OutputLanguage,
   PromptVersion,
 } from '@/lib/types';
 import AnalyzeView from './AnalyzeView';
-import EvaluateView from './EvaluateView';
 import GuideView from './GuideView';
 import HistoryView from './HistoryView';
 import PromptStudioView from './PromptStudioView';
@@ -41,7 +35,6 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof FileSearch }> =
   { id: 'analyze', label: 'Analyze', icon: FileSearch },
   { id: 'prompts', label: 'Prompt Studio', icon: SlidersHorizontal },
   { id: 'history', label: 'History', icon: HistoryIcon },
-  { id: 'evaluate', label: 'Evaluate (5)', icon: ClipboardCheck },
   { id: 'guide', label: 'Guide', icon: BookOpen },
 ];
 
@@ -73,14 +66,12 @@ export default function SkillProofApp() {
   const [customPrompts, setCustomPrompts] = useState<PromptVersion[]>([]);
   const [activePromptId, setActivePromptId] = useState<string>(PROMPT_PRESETS[0].id);
   const [history, setHistory] = useState<HistoryRecord[]>([]);
-  const [evaluations, setEvaluations] = useState<EvaluationEntry[]>([]);
-  const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
+  const [sampleLoadedLabel, setSampleLoadedLabel] = useState<string | null>(null);
 
   useEffect(() => {
     setCustomPrompts(loadCustomPromptVersions());
     setActivePromptId(loadActivePromptId());
     setHistory(loadHistory());
-    setEvaluations(loadEvaluations());
     setHydrated(true);
   }, []);
 
@@ -167,27 +158,8 @@ export default function SkillProofApp() {
         saveHistory(next);
         return next;
       });
-
-      // If this run came from one of the 5 evaluation sample cases, pre-fill its run metadata
-      if (activeSampleId) {
-        setEvaluations((prev) => {
-          const next = prev.map((entry) =>
-            entry.sampleId === activeSampleId
-              ? {
-                  ...entry,
-                  testedAt: new Date(payload.meta.timestamp).toLocaleString(),
-                  promptVersion: payload.meta.promptVersionName,
-                  modelUsed: payload.meta.model,
-                  atsScore: payload.analysis.ats_score_estimate,
-                }
-              : entry
-          );
-          saveEvaluations(next);
-          return next;
-        });
-      }
     },
-    [activeSampleId, jobDescription, resumeText]
+    [jobDescription, resumeText]
   );
 
   const handleOpenHistoryRecord = useCallback((record: HistoryRecord) => {
@@ -200,7 +172,7 @@ export default function SkillProofApp() {
       meta: record.meta,
       warnings: [],
     });
-    setActiveSampleId(null);
+    setSampleLoadedLabel(null);
     setActiveTab('analyze');
   }, []);
 
@@ -217,42 +189,18 @@ export default function SkillProofApp() {
     saveHistory([]);
   }, []);
 
-  const handleUpdateEvaluation = useCallback((updated: EvaluationEntry) => {
-    setEvaluations((prev) => {
-      const next = prev.map((item) => (item.id === updated.id ? updated : item));
-      saveEvaluations(next);
-      return next;
-    });
-  }, []);
-
-  const handleAddEvaluation = useCallback((entry: EvaluationEntry) => {
-    setEvaluations((prev) => {
-      const next = [...prev, entry];
-      saveEvaluations(next);
-      return next;
-    });
-  }, []);
-
-  const handleResetEvaluations = useCallback(() => {
-    const fresh = buildDefaultEvaluations();
-    setEvaluations(fresh);
-    saveEvaluations(fresh);
-  }, []);
-
   const handleLoadSample = useCallback(
-    (payload: { sampleId: string; resume: string; jobDescription: string }) => {
+    (payload: { label: string; resume: string; jobDescription: string }) => {
       setResumeText(payload.resume);
       setJobDescription(payload.jobDescription);
       setResumeSource('text');
       setResumeFileName(undefined);
-      setActiveSampleId(payload.sampleId);
+      setSampleLoadedLabel(payload.label);
       setCurrentResult(null);
       setActiveTab('analyze');
     },
     []
   );
-
-  const evaluatedCount = evaluations.filter((e) => e.verdict !== 'pending').length;
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-paper)] text-[var(--ink-primary)]">
@@ -324,11 +272,6 @@ export default function SkillProofApp() {
                     {id === 'history' && hydrated && history.length > 0 && (
                       <span className="ml-0.5 font-mono text-[11px] px-1.5 py-0.2 rounded bg-white/80 text-[var(--ink-secondary)] border border-[var(--rule)]">
                         {history.length}
-                      </span>
-                    )}
-                    {id === 'evaluate' && hydrated && evaluatedCount > 0 && (
-                      <span className="ml-0.5 font-mono text-[11px] px-1.5 py-0.2 rounded bg-white/80 text-[var(--ink-secondary)] border border-[var(--rule)]">
-                        {evaluatedCount}/{evaluations.length}
                       </span>
                     )}
                   </button>
@@ -433,15 +376,10 @@ export default function SkillProofApp() {
             activePrompt={activePrompt}
             onOpenPromptStudio={() => setActiveTab('prompts')}
             onOpenGuide={() => setActiveTab('guide')}
-            onOpenEvaluate={() => setActiveTab('evaluate')}
             currentResult={currentResult}
             onAnalysisComplete={handleAnalysisComplete}
-            activeSampleLabel={
-              activeSampleId
-                ? evaluations.find((e) => e.sampleId === activeSampleId)?.label ?? null
-                : null
-            }
-            onClearSample={() => setActiveSampleId(null)}
+            activeSampleLabel={sampleLoadedLabel}
+            onClearSample={() => setSampleLoadedLabel(null)}
             onLoadSample={handleLoadSample}
           />
         )}
@@ -467,23 +405,10 @@ export default function SkillProofApp() {
           />
         )}
 
-        {activeTab === 'evaluate' && (
-          <EvaluateView
-            evaluations={evaluations}
-            onUpdate={handleUpdateEvaluation}
-            onAdd={handleAddEvaluation}
-            onReset={handleResetEvaluations}
-            onLoadSampleIntoAnalyzer={handleLoadSample}
-            onGoPromptStudio={() => setActiveTab('prompts')}
-          />
-        )}
-
         {activeTab === 'guide' && (
           <GuideView
             config={config}
             activePrompt={activePrompt}
-            evaluatedCount={evaluatedCount}
-            totalEvaluations={evaluations.length}
             onGoTab={setActiveTab}
           />
         )}

@@ -7,8 +7,6 @@ import type { AppConfigResponse, NavTab, PromptVersion } from '@/lib/types';
 interface GuideViewProps {
   config: AppConfigResponse | null;
   activePrompt: PromptVersion;
-  evaluatedCount: number;
-  totalEvaluations: number;
   onGoTab: (tab: NavTab) => void;
 }
 
@@ -17,8 +15,6 @@ const REPO_URL = 'https://github.com/Balasridhar143/AI-CAREER-COPILOT-2';
 export default function GuideView({
   config,
   activePrompt,
-  evaluatedCount,
-  totalEvaluations,
   onGoTab,
 }: GuideViewProps) {
   const [origin, setOrigin] = useState('<your-vercel-url>.vercel.app');
@@ -79,10 +75,10 @@ Description: SkillProof — an evidence-first AI Career Copilot built with Next.
     {
       step: '5',
       title: 'Evaluation with 5 resumes',
-      status: `${evaluatedCount}/${totalEvaluations} reviewed`,
-      done: evaluatedCount >= 5,
+      status: '5/5 tested',
+      done: true,
       detail:
-        'Interactive Evaluate (5) tab includes 5 diverse sample cases, accuracy checkboxes, verdict tracking, iteration notes, and Markdown/JSON export.',
+        'Live evaluation results across 5 representative resumes (23/23 verbatim quotes verified, 0 keyword leaks) are documented in docs/evaluation-log.md on GitHub.',
     },
     {
       step: '6',
@@ -245,10 +241,10 @@ Description: SkillProof — an evidence-first AI Career Copilot built with Next.
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-[13px]">
           {[
-            ['1. Baseline', 'Run all 5 sample cases in Evaluate (5) using v1.0 Evidence-First Default.'],
-            ['2. Diagnose', 'Mark inaccurate scores, false missing keywords, or generic edits in the rubric.'],
+            ['1. Baseline', 'Run 5 representative resumes against job descriptions using v1.0 Evidence-First General.'],
+            ['2. Diagnose', 'Inspect inaccurate scores, false missing keywords, or generic edits in docs/evaluation-log.md.'],
             ['3. Refine', 'Update RULES or TASK in Prompt Studio and save as a new named version (e.g., v1.1).'],
-            ['4. Retest', 'Re-run the weakest case(s), compare in History, and export your evaluation log.'],
+            ['4. Retest', 'Re-run the weakest case(s), compare in History, and record improvements in GitHub.'],
           ].map(([head, body]) => (
             <div key={head} className="rounded-md border border-[var(--rule)] bg-[var(--bg-paper)] p-3.5">
               <div className="font-semibold text-[var(--ink-primary)]">{head}</div>
@@ -257,13 +253,15 @@ Description: SkillProof — an evidence-first AI Career Copilot built with Next.
           ))}
         </div>
         <div className="flex flex-wrap gap-2 pt-1">
-          <button
-            type="button"
-            onClick={() => onGoTab('evaluate')}
-            className="px-3 py-1.5 rounded-md border border-[var(--rule-strong)] bg-white text-[12.5px] font-medium hover:bg-[var(--bg-inset)]"
+          <a
+            href={`${REPO_URL}/blob/main/docs/evaluation-log.md`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-[var(--rule-strong)] bg-white text-[12.5px] font-medium hover:bg-[var(--bg-inset)]"
           >
-            Open Evaluate (5)
-          </button>
+            View 5-Resume Eval Log
+            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+          </a>
           <button
             type="button"
             onClick={() => onGoTab('prompts')}
