@@ -17,24 +17,40 @@ export function getConfiguredModels(): {
   fallbackModel: string;
   models: ModelOption[];
 } {
-  const defaultModel = (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
+  // Live-tested on Vercel: gemini-3.5-flash-lite returns validated structured dossiers in ~4s
+  // reliably on free-tier keys, whereas gemini-3.8-flash can exceed 40s under heavy free-tier load.
+  const defaultModel = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
   const fallbackModel = (process.env.GEMINI_FAST_MODEL || 'gemini-3.5-flash-lite').trim();
+  const deepModel = (process.env.GEMINI_DEEP_MODEL || 'gemini-3.8-flash').trim();
   const frontierModel = (process.env.GEMINI_FRONTIER_MODEL || 'gemini-4-argon').trim();
 
   const models: ModelOption[] = [
     {
       id: defaultModel,
-      label: defaultModel === 'gemini-3.8-flash' ? 'Gemini 3.8 Flash' : defaultModel,
+      label:
+        defaultModel === 'gemini-3.5-flash-lite'
+          ? 'Gemini 3.5 Flash-Lite'
+          : defaultModel === 'gemini-3.8-flash'
+          ? 'Gemini 3.8 Flash'
+          : defaultModel,
       tier: 'default',
-      description: 'Primary balanced model for deep, evidence-backed resume-to-JD reasoning.',
-      speedNote: 'Balanced · Recommended',
+      description: 'Fastest reliable default model (~4s live latency) for structured evidence-backed analysis.',
+      speedNote: 'Fast & Reliable · Default',
       isDefault: true,
+    },
+    {
+      id: deepModel,
+      label: deepModel === 'gemini-3.8-flash' ? 'Gemini 3.8 Flash' : deepModel,
+      tier: 'fast',
+      description: 'Heavier reasoning model for comparison runs (may be slower or time out on free-tier quotas).',
+      speedNote: 'Deeper · Slower',
+      isDefault: false,
     },
     {
       id: fallbackModel,
       label: fallbackModel === 'gemini-3.5-flash-lite' ? 'Gemini 3.5 Flash-Lite' : fallbackModel,
       tier: 'fast',
-      description: 'Lighter, faster model useful for quick checks, comparison runs, or quota fallback.',
+      description: 'Low-latency comparison / fallback model.',
       speedNote: 'Fastest · Lower cost',
       isDefault: false,
     },
@@ -43,7 +59,7 @@ export function getConfiguredModels(): {
       label: frontierModel === 'gemini-4-argon' ? 'Gemini 4 Argon' : frontierModel,
       tier: 'frontier',
       description: 'Optional frontier model for nuanced comparisons (availability depends on API key tier).',
-      speedNote: 'Deepest · Tier-dependent',
+      speedNote: 'Frontier · Tier-dependent',
       isDefault: false,
     },
   ];

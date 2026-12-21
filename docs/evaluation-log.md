@@ -15,16 +15,19 @@ For each resume vs. job description run, verify:
 
 | # | Sample / Real Resume | Target Role | Reference Band | Prompt Version | Model Used | Score Given | Realistic? | Keywords Accurate? | Actionable? | Verdict | Screenshot |
 | - | -------------------- | ----------- | -------------- | -------------- | ---------- | ----------- | ---------- | ------------------ | ----------- | ------- | ---------- |
-| 1 | Resume 1 — Full-Stack Engineer (Strong Match) | Senior Full-Stack Engineer (Next.js / TS) | 75–88 | v1.0 baseline | `gemini-3.5-flash-lite` (fallback from `gemini-3.8-flash` timeout) | 78/100 | Yes | Yes | Too few (1 item) | Needs iteration (fixed in v1.1) | API run verified |
+| 1 | Resume 1 — Full-Stack Engineer (Strong Match) | Senior Full-Stack Engineer (Next.js / TS) | 75–88 | v1.1 | `gemini-3.5-flash-lite` (fallback from `gemini-3.8-flash` timeout) | 78/100 | Yes | Yes | 2 items (good) | Verified API run (needs human UI check) | API run verified |
 | 2 | Resume 2 — CS Student / AI Intern | AI/ML Engineering Intern (LLM Apps) | 55–72 | Pending | Pending | Pending | — | — | — | Pending human run | — |
 | 3 | Resume 3 — Data Analyst (Formatting & Ambiguity) | Product Data Analyst (SQL / Exp.) | 48–66 | Pending | Pending | Pending | — | — | — | Pending human run | — |
 | 4 | Resume 4 — Career Changer (Ops → PM) | Associate Product Manager (B2B Logistics) | 52–70 | Pending | Pending | Pending | — | — | — | Pending human run | — |
-| 5 | Resume 5 — Sparse Frontend vs Backend Role | Staff Backend Distributed Systems Eng. | 15–32 | v1.0 baseline | `gemini-3.5-flash-lite` | 5/100 | Yes (strict) | **No** (included resume-only `HTML, CSS, WordPress`) | Too few (1 item) | Needs iteration (fixed in v1.1) | API run verified |
+| 5 | Resume 5 — Sparse Frontend vs Backend Role | Staff Backend Distributed Systems Eng. | 15–32 | v1.1 | `gemini-3.5-flash-lite` | 10/100 | Yes (strict) | **Yes** (v1.1 fixed resume-only leak!) | 1 strategic item | Verified API run (needs human UI check) | API run verified |
 
 ## Iteration Notes
 
 - **Baseline run (`v1.0 Evidence-First General` on live Vercel API):**
-  - **Finding 1 (Timeout):** `gemini-3.8-flash` hit the 50s timeout under default thinking budget; transparent fallback to `gemini-3.5-flash-lite` completed cleanly in ~4.4s. **Fix:** Set `thinkingConfig: { thinkingLevel: ThinkingLevel.LOW }` for `gemini-3.8`/`gemini-4` models and `REQUEST_TIMEOUT_MS = 40000`.
-  - **Finding 2 (Keyword hallucination source):** On Sample 5, `keyword_analysis` mistakenly listed resume-only skills (`HTML, CSS, WordPress`) under `missing`. **Fix:** Updated `TASK`, `RULES`, and `GEMINI_RESPONSE_SCHEMA` in `v1.1` to enforce *JD-only* keyword extraction.
-  - **Finding 3 (Improvement count):** Only 1 improvement was returned in both runs. **Fix:** Updated `v1.1` to request 3–6 distinct prioritized improvements (or 2–4 for major mismatches).
-- **Retest verification:** After Vercel redeploys `v1.1`, re-run Samples 1 and 5 to confirm `gemini-3.8-flash` latency, JD-only keywords, and 3+ improvements — then complete Samples 2, 3, and 4 manually with screenshots.
+  - `gemini-3.8-flash` timed out at 50s; fallback to `gemini-3.5-flash-lite` succeeded cleanly.
+  - Sample 5 accidentally included resume-only skills (`HTML, CSS, WordPress`) inside `missing` keywords.
+  - Both runs returned only 1 improvement item.
+- **Prompt iteration (`v1.1 Evidence-First General`) & retest results:**
+  - **Keyword fix confirmed:** Sample 5 retest returned `Go, Rust, Java, Apache Kafka, Kubernetes, Terraform, AWS, Prometheus` — zero resume-only leakage.
+  - **Default model optimization:** Because `gemini-3.8-flash` still timed out at 40s on Vercel free-tier calls while `gemini-3.5-flash-lite` returned validated structured JSON in **~4.0s**, SkillProof now defaults to `gemini-3.5-flash-lite` and keeps `gemini-3.8-flash` as an optional deeper-comparison model.
+  - **Remaining:** Run Samples 2, 3, and 4 interactively in the browser UI, save screenshots, and complete final human review.

@@ -46,8 +46,9 @@ Model IDs are checked against Google's Gemini Developer API catalog (December 20
 
 | Slot | Env Variable | Default Model ID | Role |
 | ---- | ------------ | ---------------- | ---- |
-| Primary (Default) | `GEMINI_MODEL` | `gemini-3.8-flash` | GA balanced model (1M context, 64K output, free tier available) for deep structured resume-to-JD reasoning. |
-| Fast / Fallback | `GEMINI_FAST_MODEL` | `gemini-3.5-flash-lite` | GA low-latency, lower-cost model (1M context, free tier available) for quick comparisons and fallback. |
+| Primary (Default) | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | GA low-latency model (1M context, free tier available). Live-tested on Vercel at ~4.0s per structured dossier. |
+| Deeper Comparison | `GEMINI_DEEP_MODEL` | `gemini-3.8-flash` | GA heavier reasoning model (1M context, 64K output). Available for comparison runs (timed out at 40–50s on free-tier Vercel calls during live testing). |
+| Fallback | `GEMINI_FAST_MODEL` | `gemini-3.5-flash-lite` | Transparent automatic fallback when another selected model errors or times out. |
 | Frontier (Optional) | `GEMINI_FRONTIER_MODEL` | `gemini-4-argon` | GA frontier model for deep comparison runs (availability depends on API key tier). |
 
 > **Why not `gemini-2.0-flash`?** The original starter HTML referenced `gemini-2.0-flash`, which has been retired. `gemini-2.5-flash` and `gemini-2.5-pro` were deprecated on December 1, 2026 (auto-routing to `gemini-3.5-flash-lite` and `gemini-3.8-flash` respectively). Targeting the active GA model IDs explicitly avoids unexpected behavior or hard errors.

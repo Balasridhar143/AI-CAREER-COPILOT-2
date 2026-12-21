@@ -113,11 +113,11 @@ export default function AnalyzeView(props: AnalyzeViewProps) {
 
   const models = config?.models ?? [
     {
-      id: 'gemini-3.8-flash',
-      label: 'Gemini 3.8 Flash',
+      id: 'gemini-3.5-flash-lite',
+      label: 'Gemini 3.5 Flash-Lite',
       tier: 'default' as const,
-      description: 'Balanced model for deep evidence-backed resume analysis.',
-      speedNote: 'Balanced · Recommended',
+      description: 'Fastest reliable default model (~4s) for evidence-backed resume analysis.',
+      speedNote: 'Fast & Reliable · Default',
       isDefault: true,
     },
   ];

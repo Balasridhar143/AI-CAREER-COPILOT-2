@@ -58,7 +58,7 @@ export default function SkillProofApp() {
   const [jobDescription, setJobDescription] = useState('');
   const [resumeSource, setResumeSource] = useState<'text' | 'pdf'>('text');
   const [resumeFileName, setResumeFileName] = useState<string | undefined>(undefined);
-  const [selectedModel, setSelectedModel] = useState<string>('gemini-3.8-flash');
+  const [selectedModel, setSelectedModel] = useState<string>('gemini-3.5-flash-lite');
   const [allowFallback, setAllowFallback] = useState(true);
   const [language, setLanguage] = useState<OutputLanguage>('en');
 
